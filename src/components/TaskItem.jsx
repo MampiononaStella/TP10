@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTasks } from "../state/TasksContext.jsx";
 import PriorityBadge from "./PriorityBadge.jsx";
+import { Link } from "react-router";
 
 function TaskItem({ task }) {
   const { dispatch } = useTasks();
@@ -39,15 +40,9 @@ function TaskItem({ task }) {
           autoFocus
         />
       ) : (
-        <span
-          className="task-title"
-          onDoubleClick={() => {
-            setDraft(title);
-            setIsEditing(true);
-          }}
-        >
+        <Link to={`/taches/${id}`} className="task-title">
           {title}
-        </span>
+        </Link>
       )}
 
       {dueDate && (
