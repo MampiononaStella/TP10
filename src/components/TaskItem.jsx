@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useTasks } from "../state/TasksContext.jsx";
 import PriorityBadge from "./PriorityBadge.jsx";
 
-function TaskItem({ task, onToggle, onDelete, onEdit }) {
+function TaskItem({ task }) {
+  const { dispatch } = useTasks();
   const { id, title, priority = "normale", done = false, dueDate } = task;
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(title);
@@ -10,7 +12,7 @@ function TaskItem({ task, onToggle, onDelete, onEdit }) {
     if (e.key === "Enter") {
       const clean = draft.trim();
       if (clean.length >= 3) {
-        onEdit(id, clean);
+        dispatch({ type: "edited", id, title: clean });
         setIsEditing(false);
       }
     } else if (e.key === "Escape") {
@@ -24,7 +26,7 @@ function TaskItem({ task, onToggle, onDelete, onEdit }) {
       <input
         type="checkbox"
         checked={done}
-        onChange={() => onToggle(id)}
+        onChange={() => dispatch({ type: "toggled", id })}
         aria-label={`Marquer « ${title} » comme terminée`}
       />
 
@@ -43,7 +45,6 @@ function TaskItem({ task, onToggle, onDelete, onEdit }) {
             setDraft(title);
             setIsEditing(true);
           }}
-          title="Double-cliquez pour modifier"
         >
           {title}
         </span>
@@ -58,7 +59,7 @@ function TaskItem({ task, onToggle, onDelete, onEdit }) {
       <PriorityBadge level={priority} />
       <button
         className="btn-icon"
-        onClick={() => onDelete(id)}
+        onClick={() => dispatch({ type: "deleted", id })}
         aria-label={`Supprimer « ${title} »`}
         title="Supprimer"
       >

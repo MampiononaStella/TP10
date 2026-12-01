@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { useTasks } from "../state/TasksContext.jsx";
 
-function TaskForm({ onAdd }) {
+function TaskForm() {
+  const { dispatch } = useTasks();
+  const inputRef = useRef(null);
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState("normale");
   const [dueDate, setDueDate] = useState("");
@@ -13,11 +16,18 @@ function TaskForm({ onAdd }) {
       setError("Le titre doit contenir au moins 3 caractères.");
       return;
     }
-    onAdd(clean, priority, dueDate);
+    dispatch({
+      type: "added",
+      id: crypto.randomUUID(),
+      title: clean,
+      priority,
+      dueDate,
+    });
     setTitle("");
     setPriority("normale");
     setDueDate("");
     setError("");
+    inputRef.current.focus();
   }
 
   return (
@@ -26,11 +36,12 @@ function TaskForm({ onAdd }) {
         Titre de la tâche
       </label>
       <input
+        ref={inputRef}
         id="task-title"
         value={title}
         onChange={(e) => {
           setTitle(e.target.value);
-          if (error) setError(""); // 3. Efface l'erreur dès la reprise de frappe
+          if (error) setError("");
         }}
         placeholder="Nouvelle tâche..."
         maxLength={80}
@@ -51,7 +62,6 @@ function TaskForm({ onAdd }) {
         <option value="haute">Haute</option>
       </select>
 
-      {/* 4. Champ facultatif échéance */}
       <label htmlFor="task-date" className="sr-only">
         Échéance
       </label>
@@ -62,7 +72,6 @@ function TaskForm({ onAdd }) {
         onChange={(e) => setDueDate(e.target.value)}
       />
 
-      {/* 2. Bouton désactivé tant que le titre est vide */}
       <button
         type="submit"
         className="btn btn-primary"
@@ -71,7 +80,6 @@ function TaskForm({ onAdd }) {
         Ajouter
       </button>
 
-      {/* 1. Compteur de caractères */}
       <small
         style={{
           width: "100%",
