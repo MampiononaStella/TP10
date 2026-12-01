@@ -4,7 +4,7 @@ import PriorityBadge from "./PriorityBadge.jsx";
 import { Link } from "react-router";
 
 function TaskItem({ task }) {
-  const { dispatch } = useTasks();
+  const { dispatch, deleteWithUndo } = useTasks();
   const { id, title, priority = "normale", done = false, dueDate } = task;
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(title);
@@ -37,6 +37,7 @@ function TaskItem({ task }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
+          aria-label={`Modifier le titre de « ${title} »`}
           autoFocus
         />
       ) : (
@@ -52,9 +53,24 @@ function TaskItem({ task }) {
       )}
 
       <PriorityBadge level={priority} />
+
+      {!isEditing && (
+        <button
+          className="btn-icon"
+          onClick={() => {
+            setDraft(title);
+            setIsEditing(true);
+          }}
+          aria-label={`Modifier « ${title} »`}
+          title="Modifier"
+        >
+          ✎
+        </button>
+      )}
+
       <button
         className="btn-icon"
-        onClick={() => dispatch({ type: "deleted", id })}
+        onClick={() => deleteWithUndo(id)}
         aria-label={`Supprimer « ${title} »`}
         title="Supprimer"
       >
